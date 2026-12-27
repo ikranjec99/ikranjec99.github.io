@@ -1,103 +1,164 @@
 ---
-import { navBarLinks, identity } from "../config";
+import { navBarLinks, identity, socialLinks, homePageContent } from "../config";
+import "../styles/fonts.css";
 import "../styles/global.css";
+import interLatinUrl from "@fontsource-variable/inter/files/inter-latin-standard-normal.woff2?url";
 import type { SEOInfo } from "../types/config";
 
 interface Props {
   seo: SEOInfo;
+  noindex?: boolean;
 }
 
-const { seo } = Astro.props;
-const currentPath = Astro.url.pathname;
+const { seo, noindex = false } = Astro.props;
+const currentPath = Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/$/, '');
+const isExperiencePage = currentPath === '/about';
+const canonical = new URL(currentPath === '/' ? '/' : `${currentPath}/`, Astro.site ?? Astro.url).href;
+const shareImage = new URL(seo.image, Astro.site ?? Astro.url).href;
+const defaultSection = isExperiencePage ? 'experience' : currentPath === '/' ? 'home' : '';
+const navigation = navBarLinks.map(link => {
+  const section = link.url.split('#')[1] ?? 'home';
+  return { ...link, section, url: isExperiencePage && ['experience', 'education', 'contact'].includes(section) ? `/about/#${section}` : link.url };
+});
 const year = new Date().getFullYear();
-
-const isActive = (url: string) =>
-  url === "/" ? currentPath === "/" : currentPath.startsWith(url);
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: identity.name,
+  url: new URL('/', Astro.site ?? Astro.url).href,
+  image: new URL(identity.logo, Astro.site ?? Astro.url).href,
+  jobTitle: homePageContent.role, description: homePageContent.description,
+  sameAs: socialLinks.map(link => link.url),
+};
 ---
-
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={interLatinUrl} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#f3f1ea" />
+    <meta name="theme-color" content="#080b16" />
     <title>{seo.title}</title>
     <meta name="description" content={seo.description} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={seo.title} />
     <meta property="og:description" content={seo.description} />
-    <meta property="og:image" content={seo.image} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${identity.name} — Full-stack Software Engineer`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seo.title} />
+    <meta name="twitter:description" content={seo.description} />
+    <meta name="twitter:image" content={shareImage} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(person)}></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <header class="sticky top-0 z-50 border-b border-[#cdccc3] bg-[#f3f1ea]/95 backdrop-blur-sm">
-      <div class="page-shell flex h-16 items-center justify-between">
-        <a href="/" class="text-sm font-bold tracking-[-0.02em]" aria-label={`${identity.name}, home`}>
-          IK<span class="text-[#d94f32]">.</span>
+    <header class="site-header" data-default-section={defaultSection}>
+      <div class="page-shell header-inner">
+        <a href="/" class="brand">
+          <img class="brand-mark" src="/favicon.svg" width="34" height="34" alt="" />
+          <span class="brand-name">{identity.name}</span>
         </a>
-
-        <nav class="hidden sm:block" aria-label="Main navigation">
-          <ul class="flex items-center gap-7">
-            {
-              navBarLinks.map((link) => (
-                <li>
-                  <a
-                    class:list={[
-                      "border-b pb-1 text-sm font-medium transition-colors hover:border-[#d94f32] hover:text-[#d94f32]",
-                      isActive(link.url)
-                        ? "border-[#191a17] text-[#191a17]"
-                        : "border-transparent text-[#65665f]",
-                    ]}
-                    href={link.url}
-                    target={link.external ? "_blank" : "_self"}
-                    rel={link.external ? "noreferrer" : undefined}
-                    aria-current={isActive(link.url) ? "page" : undefined}
-                  >
-                    {link.title}
-                  </a>
-                </li>
-              ))
-            }
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <ul>
+            {navigation.map((link) => (
+              <li><a href={link.url} data-nav-section={link.section} class:list={["nav-link", { active: link.section === defaultSection, 'contact-nav': link.section === 'contact' }]} aria-current={link.section === defaultSection ? (link.section === 'home' ? 'page' : 'location') : undefined}>{link.title}</a></li>
+            ))}
           </ul>
         </nav>
 
-        <details class="relative sm:hidden">
-          <summary class="cursor-pointer list-none text-sm font-semibold marker:hidden">Menu</summary>
-          <nav class="absolute right-0 top-9 w-40 border border-[#cdccc3] bg-[#faf9f5] p-2" aria-label="Mobile navigation">
-            <ul>
-              {
-                navBarLinks.map((link) => (
-                  <li>
-                    <a
-                      class:list={[
-                        "block px-3 py-2.5 text-sm",
-                        isActive(link.url) ? "font-semibold text-[#191a17]" : "text-[#65665f]",
-                      ]}
-                      href={link.url}
-                      target={link.external ? "_blank" : "_self"}
-                      rel={link.external ? "noreferrer" : undefined}
-                      aria-current={isActive(link.url) ? "page" : undefined}
-                    >
-                      {link.title}
-                    </a>
-                  </li>
-                ))
-              }
-            </ul>
+        <details class="mobile-nav">
+          <summary aria-label="Navigation menu">Menu <span aria-hidden="true">+</span></summary>
+          <nav aria-label="Mobile navigation">
+            {navigation.map((link) => (
+              <a href={link.url} data-nav-section={link.section} class:list={["nav-link", { active: link.section === defaultSection, 'contact-nav': link.section === 'contact' }]} aria-current={link.section === defaultSection ? (link.section === 'home' ? 'page' : 'location') : undefined}>{link.title}</a>
+            ))}
           </nav>
         </details>
       </div>
+      <div class="scroll-track" aria-hidden="true"><span data-scroll-progress></span></div>
     </header>
-
-    <main id="main-content" tabindex="-1">
-      <slot />
-    </main>
-
-    <footer class="page-shell mt-28 pb-8 pt-10">
-      <div class="flex flex-col gap-3 border-t border-[#cdccc3] pt-5 text-xs text-[#65665f] sm:flex-row sm:items-center sm:justify-between">
-        <p>© {year} {identity.name}</p>
-        <p>Software, notes, and the thinking between them.</p>
+    <main id="main-content" tabindex="-1"><slot /></main>
+    <footer class="page-shell site-footer">
+      <div class="footer-inner">
+        <div><a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" width="34" height="34" alt="" />{identity.name}</a><p class="meta">© {year} {identity.name} · Croatia</p></div>
       </div>
     </footer>
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>('.mobile-nav');
+      const header = document.querySelector<HTMLElement>('.site-header');
+      menu?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+        menu.open = false;
+        const url = new URL(link.href);
+        if (url.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '') && url.hash) {
+          const target = document.getElementById(url.hash.slice(1));
+          if (target) { target.tabIndex = -1; target.focus({ preventScroll: true }); }
+        }
+      }));
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menu?.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
+      });
+      document.addEventListener('pointerdown', event => {
+        if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+      });
+      matchMedia('(min-width: 801px)').addEventListener('change', event => { if (event.matches && menu) menu.open = false; });
+      const progress = document.querySelector<HTMLElement>('[data-scroll-progress]');
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.nav-link'));
+      const sections = ['experience','stack','education','contact'].map(id => document.getElementById(id)).filter(section => section !== null);
+      const defaultSection = header?.dataset.defaultSection ?? 'home';
+      let currentActive: string | null = null;
+      function updateScrollUI() {
+        const scrollRange = document.documentElement.scrollHeight - innerHeight;
+        if (progress) progress.style.transform = `scaleX(${scrollRange > 0 ? Math.max(0, Math.min(1, scrollY / scrollRange)) : 0})`;
+        let active = defaultSection;
+        const offset = (header?.offsetHeight ?? 64) + 60;
+        for (const section of sections) if (section.getBoundingClientRect().top <= offset) active = section.id;
+        const last = sections.at(-1);
+        if (last && scrollRange > 0 && scrollY >= scrollRange - 4 && last.getBoundingClientRect().top < innerHeight) active = last.id;
+        if (active === currentActive) return;
+        currentActive = active;
+        links.forEach(link => {
+          const selected = link.dataset.navSection === active;
+          link.classList.toggle('active', selected);
+          if (selected) link.setAttribute('aria-current', active === 'home' ? 'page' : 'location');
+          else link.removeAttribute('aria-current');
+        });
+      }
+      addEventListener('scroll', updateScrollUI, { passive: true });
+      addEventListener('scrollend', updateScrollUI, { passive: true });
+      addEventListener('resize', updateScrollUI, { passive: true });
+      addEventListener('hashchange', updateScrollUI);
+      addEventListener('load', updateScrollUI, { once: true });
+      document.querySelectorAll('details').forEach(details => details.addEventListener('toggle', updateScrollUI));
+      updateScrollUI();
+
+      // Reveal each major section only once; content stays visible without JavaScript
+      // and reduced-motion preferences disable the reveal entirely.
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      if ('IntersectionObserver' in window && !motion.matches) {
+        const observer = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.removeAttribute('data-reveal-pending');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { rootMargin: '0px 0px -3% 0px', threshold: .025 });
+        document.querySelectorAll<HTMLElement>('.atlas-section').forEach(section => {
+          if (section.getBoundingClientRect().top > innerHeight + 20) {
+            section.setAttribute('data-reveal-pending', '');
+            observer.observe(section);
+          }
+        });
+        motion.addEventListener('change', () => {
+          if (motion.matches) { observer.disconnect(); document.querySelectorAll('[data-reveal-pending]').forEach(section => section.removeAttribute('data-reveal-pending')); }
+        });
+      }
+    </script>
   </body>
 </html>
