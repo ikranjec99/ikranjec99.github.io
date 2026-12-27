@@ -1,69 +1,32 @@
 ---
-import ResumeItem from "../components/ResumeItem.astro";
-import SocialLinkBox from "../components/SocialLinkBox.astro";
-import Layout from "../layouts/Layout.astro";
-import { aboutPageContent } from "../config/about";
+import ResumeItem from '../components/ResumeItem.astro';
+import Education from '../components/Education.astro';
+import Layout from '../layouts/Layout.astro';
+import { aboutPageContent, identity, socialLinks, employmentGroups, professionalRecognition } from '../config';
 ---
-
 <Layout seo={aboutPageContent.seo}>
-  <section class="page-shell page-intro">
-    <p class="kicker">About</p>
-    <div class="mt-5 grid gap-10 md:grid-cols-[1fr_180px] md:items-start">
-      <div>
-        <h1 class="page-title">A practical engineer with a product mindset.</h1>
-        <p class="lede mt-7">{aboutPageContent.subtitle}</p>
-        <div class="mt-8 max-w-2xl text-base leading-8 text-[#42433d]">
-          <Fragment set:html={aboutPageContent.about.description} />
+  <section class="page-shell page-intro profile-intro"><div><p class="kicker"><span class="signal-dot"></span> Professional background</p><h1 class="page-title">Experience<span>.</span></h1><p class="lede">{aboutPageContent.subtitle}</p><p class="profile-summary">{aboutPageContent.about.description}</p></div><img src={identity.logo} alt="Ivan Kranjec" width="320" height="320" loading="eager"/></section>
+  <section class="page-shell atlas-section" id="experience">
+    <div class="atlas-heading"><div><h2>Work history<span>.</span></h2></div></div>
+    <div class="resume-list">
+      {employmentGroups.map((group, index) => <section class="resume-group" aria-labelledby={`employer-${index}`}>
+        <div class="resume-group-heading">
+          <div><h3 id={`employer-${index}`}><a href={group.company.url} target="_blank" rel="noreferrer">{group.company.name} <span aria-hidden="true">↗</span></a></h3><p>{group.location} · {group.period}</p></div>
+          {group.company.name === professionalRecognition.employer && <div class="recognition"><span>Recognition</span><strong>{professionalRecognition.title} · {professionalRecognition.period}</strong></div>}
         </div>
-      </div>
-      <img
-        src="/profile-picture.webp"
-        alt="Ivan Kranjec"
-        width="360"
-        height="360"
-        loading="eager"
-        class="aspect-square w-36 border border-[#cdccc3] object-cover grayscale md:w-full"
-      />
+        {group.roles.map(item => <ResumeItem {...item}/>)}
+      </section>)}
     </div>
   </section>
-
-  <section class="page-shell mt-28 grid gap-8 md:grid-cols-[180px_1fr]">
-    <div>
-      <h2 class="section-label">Experience</h2>
-      <p class="mt-4 max-w-[16rem] text-sm leading-6 text-[#65665f]">
-        Product work across the stack, from customer-facing flows to background systems and internal tooling.
-      </p>
-    </div>
-    <div class="border-b border-[#cdccc3]">
-      {
-        aboutPageContent.work.items.map((item) => (
-          <ResumeItem
-            company={item.company}
-            date={item.date}
-            summary={item.summary}
-            title={item.title}
-          />
-        ))
-      }
-    </div>
-  </section>
-
-  <section class="page-shell mt-28 grid gap-8 md:grid-cols-[180px_1fr]">
-    <div>
-      <h2 class="section-label">Elsewhere</h2>
-      <p class="mt-4 text-sm leading-6 text-[#65665f]">{aboutPageContent.connect.description}</p>
-    </div>
-    <div class="border-b border-[#cdccc3]">
-      {
-        aboutPageContent.connect.links.map((item) => (
-          <SocialLinkBox
-            title={item.title}
-            url={item.url}
-            icon={item.icon}
-            external={item.external}
-          />
-        ))
-      }
-    </div>
-  </section>
+  <Education />
+  <section class="page-shell atlas-section" id="contact"><div class="contact-block"><div><h2>Connect with me<span>.</span></h2><p>{aboutPageContent.connect.description}</p></div><div class="contact-actions">{socialLinks.map(link => <a href={link.url} target="_blank" rel="noreferrer" class="secondary-button">{link.title} <span aria-hidden="true">↗</span></a>)}</div></div></section>
 </Layout>
+<style>
+  .profile-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,250px);gap:2rem;align-items:center;}
+  .profile-intro .page-title{margin-top:1.25rem;}
+  .profile-intro .lede{margin-top:1.75rem;}
+  .profile-intro img{width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:.9rem;object-fit:cover;box-shadow:0 20px 60px #0005;}
+  .profile-intro h1 span,.contact-block h2 span{color:var(--accent);}.profile-summary{max-width:45rem;color:var(--muted);line-height:1.75;font-size:1rem;margin-top:1rem;}
+  .resume-list{display:grid;gap:1rem;}.resume-group{border:1px solid var(--line);border-radius:.8rem;background:var(--glass);min-width:0;}.resume-group-heading{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1.4rem 1.55rem;border-bottom:1px solid var(--line);background:#201c352b;border-radius:.8rem .8rem 0 0;}.resume-group-heading h3{font-size:1.38rem;letter-spacing:-.035em;font-weight:680;}.resume-group-heading h3 a:hover{color:var(--accent);}.resume-group-heading h3 span{color:var(--accent);font-size:.9rem;}.resume-group-heading p{color:var(--muted);font-size:.8rem;margin-top:.3rem;}.recognition{display:grid;gap:.18rem;border-left:2px solid var(--accent);padding-left:.8rem;}.recognition span{font-size:.72rem;color:var(--muted);}.recognition strong{font-size:.85rem;color:var(--ink);font-weight:600;}.contact-block{display:flex;justify-content:space-between;align-items:center;gap:1rem;border:1px solid var(--line);border-radius:.8rem;padding:1.5rem;background:var(--glass);}.contact-block h2{font-size:1.55rem;font-weight:650;letter-spacing:-.035em;}.contact-block p{color:var(--muted);font-size:.88rem;margin-top:.5rem;}.contact-actions{display:flex;gap:.6rem;flex-wrap:wrap;}
+  @media(max-width:650px){.profile-intro{grid-template-columns:1fr;}.profile-intro img{width:150px;}.resume-group-heading{padding:1.15rem;}.contact-block{align-items:flex-start;flex-direction:column;}}
+</style>

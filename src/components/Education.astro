@@ -1,0 +1,22 @@
+---
+import { aboutPageContent } from '../config/about';
+const { education, languages } = aboutPageContent;
+---
+<section class="page-shell atlas-section" id="education">
+  <div class="atlas-heading"><div><p class="kicker"><span class="signal-dot"></span> Background</p><h2>Education &amp; languages<span>.</span></h2></div></div>
+  <div class="background-grid">
+    <article class="background-card"><p class="meta">{education.date}</p><h3>{education.degree}</h3><p class="institution">{education.institution}</p><p class="meta">{education.location}</p></article>
+    <article class="background-card language-card"><h3>Languages</h3><dl>{languages.map(language => <div><dt>{language.name}</dt><dd>{language.level}</dd></div>)}</dl></article>
+  </div>
+</section>
+<style>
+  .background-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:1rem;}
+  .background-card{padding:1.5rem;border:1px solid var(--line);border-radius:.75rem;background:var(--glass);}
+  .background-card h3{font-size:clamp(1.2rem,2vw,1.55rem);font-weight:650;letter-spacing:-.035em;margin-top:.5rem;line-height:1.3;}
+  .institution{color:var(--muted);font-size:.9rem;margin:.5rem 0 .4rem;}
+  .language-card h3{margin-top:0;}
+  .language-card dl{display:grid;gap:.8rem;margin-top:1rem;}
+  .language-card dl div{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-top:1px solid var(--line);padding-top:.8rem;}
+  .language-card dt{font-size:.9rem;font-weight:600;}.language-card dd{color:var(--muted);font-size:.83rem;text-align:right;}
+  @media(max-width:680px){.background-grid{grid-template-columns:1fr;}.background-card{padding:1.2rem;}}
+</style>

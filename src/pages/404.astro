@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { identity, socialPreview } from '../config';
+const seo = {
+  title: `Page not found | ${identity.name}`,
+  description: 'This page is no longer available. Return to the portfolio or explore professional experience.',
+  image: socialPreview,
+};
+---
+<Layout seo={seo} noindex>
+  <section class="page-shell not-found" aria-labelledby="not-found-title">
+    <div class="not-found-content">
+      <p class="kicker">404 · Page not found</p>
+      <h1 id="not-found-title">This page is no longer available<span>.</span></h1>
+      <p class="not-found-description">The portfolio now focuses on professional experience, engineering skills, and education.</p>
+      <div class="not-found-actions">
+        <a href="/" class="primary-button">Return home <span aria-hidden="true">↗</span></a>
+        <a href="/about/" class="secondary-button">View experience <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+</Layout>
+<style>
+  .not-found{display:grid;align-items:center;min-height:min(65svh,32rem);padding-top:clamp(3rem,8vw,6rem);padding-bottom:3rem;}
+  .not-found-content{max-width:45rem;}
+  .not-found h1{font-size:clamp(2.4rem,6.5vw,4.7rem);font-weight:690;letter-spacing:-.055em;line-height:1.04;margin-top:1rem;text-wrap:balance;}
+  .not-found h1 span{color:var(--accent);}
+  .not-found-description{color:var(--muted);font-size:1rem;line-height:1.75;max-width:32rem;margin-top:1.2rem;}
+  .not-found-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.8rem;}
+</style>

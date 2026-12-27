@@ -7,21 +7,36 @@
     "start": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "generate:visuals": "node scripts/generate-visuals.mjs",
+    "test": "npm run build && npm run verify:dist && npm run test:site",
+    "test:site": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "verify:dist": "node scripts/verify-release.mjs",
+    "verify:deployment": "node scripts/verify-release.mjs --url https://ikranjec99.github.io/",
+    "audit:privacy-history": "node scripts/audit-privacy-history.mjs",
+    "lighthouse": "npx --yes --package=@lhci/cli@0.18.0 lhci autorun --config=./lighthouserc.cjs",
+    "audit:dependencies": "npm audit --audit-level=high"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.9",
-    "astro": "^6.2.1",
-    "astro-icon": "^1.1.5",
-    "mdast-util-to-string": "^4.0.0",
-    "reading-time": "^1.5.0",
-    "typescript": "^5.9.3"
+    "@astrojs/check": "^0.9.12",
+    "astro": "^7.5.3",
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@iconify-json/mdi": "^1.1.64",
-    "@tailwindcss/typography": "^0.5.19",
-    "autoprefixer": "^10.5.0",
-    "postcss": "^8.5.13",
-    "tailwindcss": "^3.4.19"
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource-variable/inter": "6.0.1",
+    "@playwright/test": "1.66.1",
+    "three": "0.188.0"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": {
+        ".": "7.0.0",
+        "css-what": "8.1.0",
+        "domutils": "4.1.0"
+      },
+      "css-what": "8.1.0"
+    }
   }
 }

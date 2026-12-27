@@ -1,25 +1,16 @@
-import { identity } from './shared'
-import type { HomePageContent } from "../types/config";
+import { experienceYears, socialPreview } from './shared';
+import type { HomePageContent } from '../types/config';
 
-// Home (/)
 export const homePageContent: HomePageContent = {
     seo: {
-        title: "Ivan Kranjec | Portfolio",
-        description:
-            "Software engineer writing about .NET, React, infrastructure, developer tooling, and practical engineering tradeoffs.",
-        image: identity.logo,
+        title: 'Ivan Kranjec | Full-stack Software Engineer',
+        description: `Full-stack software engineer with ${experienceYears} of experience designing, delivering, and operating production software with .NET and React.`,
+        image: socialPreview,
     },
-    role: "I build thoughtful product software with .NET and React.",
-    description:
-        "Mostly full-stack work, small developer tools, and notes about the decisions behind them. I care about clear interfaces, maintainable systems, and shipping useful things.",
+    role: 'Full-stack Software Engineer',
+    description: 'I design and deliver production software with .NET, C#, React, and TypeScript. My work spans technical design, implementation, safe multi-data-center releases, and ongoing operational ownership.',
     links: [
-        {
-            title: "Selected Work",
-            url: "/work",
-        },
-        {
-            title: "Read the Blog",
-            url: "/blog",
-        },
+        { title: 'View experience', url: '#experience' },
+        { title: 'Technical skills', url: '#stack' },
     ],
 };

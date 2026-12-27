@@ -1,0 +1,31 @@
+<div class="system-scene" data-system-scene>
+  <div class="system-stage" data-system-stage>
+    <img data-system-poster src="/system-architecture.webp" srcset="/system-architecture-mobile.webp 480w, /system-architecture.webp 800w" sizes="(max-width: 540px) calc(100vw - 40px), (max-width: 720px) 496px, (max-width: 1240px) 48vw, 600px" alt="Layered system architecture illustrating frontend, backend, and infrastructure" width="800" height="770" fetchpriority="high" />
+    <canvas data-system-fallback aria-hidden="true" hidden></canvas>
+    <div data-system-renderer aria-hidden="true"></div>
+  </div>
+  <span class="scene-hint" id="scene-hint"><span class="scene-pointer-hint">Drag to rotate</span><span class="scene-keyboard-hint"> · Use arrow keys when focused</span></span>
+</div>
+<script>
+  import '../scripts/system-scene.js';
+</script>
+<style>
+  .system-scene{position:relative;min-width:0;isolation:isolate;aspect-ratio:1.04;}
+  .system-scene::before{content:"";position:absolute;inset:-5% -5% -7%;z-index:-1;background:radial-gradient(ellipse at 42% 28%,#637bdf22,transparent 50%),radial-gradient(ellipse at 59% 55%,#a28bff21,transparent 52%),radial-gradient(ellipse at 53% 79%,#5ae6c214,transparent 43%);pointer-events:none;}
+  .system-scene::after{content:"";position:absolute;z-index:-1;left:15%;right:15%;bottom:3%;height:13%;border-radius:50%;background:#030510;filter:blur(24px);opacity:.7;pointer-events:none;}
+  .system-stage{position:absolute;inset:0;touch-action:pan-y;border-radius:.65rem;}
+  .system-scene[data-interactive] .system-stage{cursor:grab;}
+  .system-stage:active{cursor:grabbing;}
+  .system-stage canvas,.system-stage [data-system-renderer],.system-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;}
+  .system-stage img{object-fit:contain;}
+  .system-stage [hidden]{display:none;}
+  .system-stage:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+  .system-stage [data-system-renderer]{pointer-events:none;}
+  .scene-hint{position:absolute;bottom:.4rem;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font:500 .68rem ui-monospace,monospace;letter-spacing:.025em;color:#8995b5;opacity:.65;transition:opacity .2s;}
+  .system-scene:not([data-interactive]) .scene-hint{display:none;}
+  .system-scene:hover .scene-hint,.system-scene:focus-within .scene-hint{opacity:1;}
+  .scene-keyboard-hint{display:none;}
+  .system-scene:focus-within .scene-keyboard-hint{display:inline;}
+  @media(max-width:720px){.system-scene{aspect-ratio:1.08;max-width:31rem;width:100%;justify-self:center;}.system-scene::before{inset-inline:max(-5%,-1.25rem);}.scene-hint{bottom:0;}}
+  @media(pointer:coarse){.system-scene:focus-within .scene-keyboard-hint{display:none;}}
+</style>

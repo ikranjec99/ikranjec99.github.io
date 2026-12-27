@@ -4,6 +4,12 @@ dist/
 # generated types
 .astro/
 
+# browser tests
+playwright-report/
+test-results/
+.lighthouseci/
+.quality-results/
+
 # dependencies
 node_modules/
 
